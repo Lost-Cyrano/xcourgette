@@ -2,42 +2,38 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>KissMatch - 2/2 💘</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f0c29">
+  <title>xcourgette — 2/2 🥒</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="app">
     <header class="header">
-      <h1>💘 KissMatch</h1>
+      <h1>🥒 xcourgette</h1>
       <p class="subtitle">À toi de jouer !</p>
     </header>
 
-    <div id="swipe-container">
+    <main id="swipe-container">
       <div id="card-stack"></div>
-      <div class="empty-state" id="empty-state" style="display:none;">
+
+      <section class="empty-state" id="empty-state" hidden>
         <div class="empty-icon">🎯</div>
         <h2>Terminé !</h2>
-        <p>Voyons vos points communs...</p>
+        <p>Découvrons vos points communs…</p>
         <button id="match-btn" class="btn-primary">💞 Voir les matchs</button>
-      </div>
-    </div>
+      </section>
+    </main>
 
-    <div class="actions" id="actions">
-      <button class="action-btn nope" id="btn-nope" aria-label="Je n'aime pas">
-        <span>✕</span>
-      </button>
-      <button class="action-btn like" id="btn-like" aria-label="J'aime">
-        <span>❤</span>
-      </button>
-    </div>
+    <nav class="actions" id="actions">
+      <button class="action-btn nope" id="btn-nope" aria-label="Je n'aime pas"><span>✕</span></button>
+      <button class="action-btn like" id="btn-like" aria-label="J'aime"><span>❤</span></button>
+    </nav>
 
     <div class="progress-info" id="progress-info"></div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'kissmatch_data';
-
     let situations = [];
     let currentIndex = 0;
     let answers = [];
@@ -46,30 +42,38 @@
 
     async function init() {
       try {
-        const res = await fetch('situations.json');
+        const res = await fetch('situations.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         situations = await res.json();
       } catch (e) {
-        console.error('Erreur chargement JSON', e);
-        return;
-      }
-
-      const params = new URLSearchParams(window.location.search);
-      const partnerEncoded = params.get('a');
-
-      if (!partnerEncoded) {
-        document.getElementById('empty-state').style.display = 'block';
+        document.getElementById('empty-state').hidden = false;
         document.getElementById('empty-state').innerHTML = `
           <div class="empty-icon">⚠️</div>
-          <h2>Lien invalide</h2>
-          <p>Aucune réponse partenaire trouvée dans l'URL.</p>
-          <a href="index.html" class="btn-primary" style="display:inline-block;text-decoration:none;">Retour à l'accueil</a>
+          <h2>Erreur de chargement</h2>
+          <p>Impossible de lire <code>situations.json</code>.</p>
         `;
         return;
       }
 
-      partnerAnswers = partnerEncoded.split('').map(c => c === '1');
-      answers = [];
-      currentIndex = 0;
+      const params = new URLSearchParams(location.search);
+      const encoded = params.get('a');
+      if (!encoded) {
+        document.getElementById('empty-state').hidden = false;
+        document.getElementById('empty-state').innerHTML = `
+          <div class="empty-icon">⚠️</div>
+          <h2>Lien invalide</h2>
+          <p>Aucune réponse partenaire dans l'URL.</p>
+          <a href="index.html" class="btn-primary">Retour à l'accueil</a>
+        `;
+        return;
+      }
+
+      partnerAnswers = encoded.split('').map(c => c === '1');
+      if (partnerAnswers.length !== situations.length) {
+        // Tolérance : on complète avec des "non"
+        partnerAnswers = partnerAnswers.slice(0, situations.length);
+        while (partnerAnswers.length < situations.length) partnerAnswers.push(false);
+      }
 
       renderCard();
       renderProgress();
@@ -79,37 +83,45 @@
       const stack = document.getElementById('card-stack');
       stack.innerHTML = '';
 
-      for (let i = 2; i >= 0; i--) {
+      const visible = [];
+      for (let i = 0; i < 3; i++) {
         const idx = currentIndex + i;
         if (idx >= situations.length) continue;
-        const card = createCard(situations[idx], idx === currentIndex);
-        if (idx !== currentIndex) {
-          card.style.transform = `scale(${1 - i * 0.04}) translateY(${i * 8}px)`;
-          card.style.zIndex = 100 - i;
-          card.classList.add('behind');
-        }
-        stack.appendChild(card);
+        visible.push({ idx, isTop: i === 0 });
+      }
+      for (let i = visible.length - 1; i >= 0; i--) {
+        const { idx, isTop } = visible[i];
+        stack.appendChild(createCard(situations[idx], isTop, i));
       }
 
-      document.getElementById('empty-state').style.display = 'none';
+      document.getElementById('empty-state').hidden = true;
       document.getElementById('actions').style.display = 'flex';
     }
 
-    function createCard(situation, isTop) {
+    function createCard(situation, isTop, depth) {
       const card = document.createElement('div');
-      card.className = 'card' + (isTop ? ' top' : '');
+      card.className = 'card' + (isTop ? ' top' : ' behind');
+      if (!isTop) {
+        card.style.transform = `translateY(${depth * 10}px) scale(${1 - depth * 0.05})`;
+        card.style.zIndex = 10 - depth;
+      }
       card.innerHTML = `
         <div class="card-image">${situation.svg}</div>
         <div class="card-body">
-          <h2>${situation.titre}</h2>
-          <p>${situation.description}</p>
+          <h2>${escapeHtml(situation.titre)}</h2>
+          <p>${escapeHtml(situation.description)}</p>
         </div>
         <div class="stamp stamp-like">❤ LIKE</div>
         <div class="stamp stamp-nope">✕ NOPE</div>
       `;
-
       if (isTop) attachSwipe(card);
       return card;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[c]));
     }
 
     function renderProgress() {
@@ -118,126 +130,94 @@
     }
 
     function attachSwipe(card) {
-      let startX = 0, startY = 0, currentX = 0, currentY = 0;
-      let dragging = false;
+      let startX = 0, startY = 0, curX = 0, curY = 0, dragging = false;
+      const likeStamp = card.querySelector('.stamp-like');
+      const nopeStamp = card.querySelector('.stamp-nope');
 
       const onDown = (e) => {
         if (swiping) return;
         dragging = true;
-        startX = (e.touches ? e.touches[0].clientX : e.clientX);
-        startY = (e.touches ? e.touches[0].clientY : e.clientY);
+        const t = e.touches ? e.touches[0] : e;
+        startX = t.clientX; startY = t.clientY;
+        curX = 0; curY = 0;
         card.style.transition = 'none';
       };
-
       const onMove = (e) => {
         if (!dragging || swiping) return;
-        const x = (e.touches ? e.touches[0].clientX : e.clientX);
-        const y = (e.touches ? e.touches[0].clientY : e.clientY);
-        currentX = x - startX;
-        currentY = y - startY;
-        const rot = currentX / 20;
-        card.style.transform = `translate(${currentX}px, ${currentY}px) rotate(${rot}deg)`;
-
-        const likeStamp = card.querySelector('.stamp-like');
-        const nopeStamp = card.querySelector('.stamp-nope');
-        if (currentX > 20) {
-          likeStamp.style.opacity = Math.min(currentX / 100, 1);
+        const t = e.touches ? e.touches[0] : e;
+        curX = t.clientX - startX;
+        curY = t.clientY - startY;
+        const rot = curX / 18;
+        card.style.transform = `translate(${curX}px, ${curY}px) rotate(${rot}deg)`;
+        if (curX > 15) {
+          likeStamp.style.opacity = Math.min(curX / 90, 1);
           nopeStamp.style.opacity = 0;
-        } else if (currentX < -20) {
-          nopeStamp.style.opacity = Math.min(-currentX / 100, 1);
+        } else if (curX < -15) {
+          nopeStamp.style.opacity = Math.min(-curX / 90, 1);
           likeStamp.style.opacity = 0;
         } else {
-          likeStamp.style.opacity = 0;
-          nopeStamp.style.opacity = 0;
+          likeStamp.style.opacity = 0; nopeStamp.style.opacity = 0;
         }
       };
-
       const onUp = () => {
         if (!dragging || swiping) return;
         dragging = false;
-        card.style.transition = 'transform 0.3s ease';
-
-        const threshold = 100;
-        if (currentX > threshold) swipeRight(card);
-        else if (currentX < -threshold) swipeLeft(card);
+        card.style.transition = 'transform 0.35s ease, opacity 0.35s ease';
+        const threshold = 90;
+        if (curX > threshold) swipeOut(card, true);
+        else if (curX < -threshold) swipeOut(card, false);
         else {
           card.style.transform = '';
-          card.querySelector('.stamp-like').style.opacity = 0;
-          card.querySelector('.stamp-nope').style.opacity = 0;
+          likeStamp.style.opacity = 0; nopeStamp.style.opacity = 0;
         }
       };
 
       card.addEventListener('mousedown', onDown);
-      card.addEventListener('touchstart', onDown, {passive: true});
+      card.addEventListener('touchstart', onDown, { passive: true });
       window.addEventListener('mousemove', onMove);
-      window.addEventListener('touchmove', onMove, {passive: true});
+      window.addEventListener('touchmove', onMove, { passive: true });
       window.addEventListener('mouseup', onUp);
       window.addEventListener('touchend', onUp);
     }
 
-    function swipeRight(card) {
+    function swipeOut(card, liked) {
+      if (swiping) return;
       swiping = true;
-      card.style.transition = 'transform 0.4s ease, opacity 0.4s ease';
-      card.style.transform = 'translate(500px, 0) rotate(30deg)';
+      const dir = liked ? 1 : -1;
+      card.style.transform = `translate(${dir * 500}px, 0) rotate(${dir * 30}deg)`;
       card.style.opacity = '0';
-      answer(true);
-    }
-
-    function swipeLeft(card) {
-      swiping = true;
-      card.style.transition = 'transform 0.4s ease, opacity 0.4s ease';
-      card.style.transform = 'translate(-500px, 0) rotate(-30deg)';
-      card.style.opacity = '0';
-      answer(false);
-    }
-
-    function answer(liked) {
       setTimeout(() => {
         answers.push(liked);
         currentIndex++;
         swiping = false;
-
-        if (currentIndex >= situations.length) {
-          showFinished();
-        } else {
-          renderCard();
-          renderProgress();
-        }
-      }, 350);
+        if (currentIndex >= situations.length) showFinished();
+        else { renderCard(); renderProgress(); }
+      }, 320);
     }
 
     function showFinished() {
       document.getElementById('card-stack').innerHTML = '';
       document.getElementById('actions').style.display = 'none';
-      document.getElementById('empty-state').style.display = 'block';
+      document.getElementById('empty-state').hidden = false;
       document.getElementById('progress-info').textContent = '';
     }
 
     document.getElementById('match-btn').addEventListener('click', () => {
-      // Combiner : on garde seulement les positions où LES DEUX ont répondu 1
       const matches = [];
       for (let i = 0; i < situations.length; i++) {
-        if (answers[i] === true && partnerAnswers[i] === true) {
-          matches.push(i);
-        }
+        if (answers[i] === true && partnerAnswers[i] === true) matches.push(i);
       }
-
-      // Encoder : une liste d'index séparés par des virgules encodée en base36 compact
-      // Format : "i1,i2,i3" où chaque i est un index en base36
       const encoded = matches.map(i => i.toString(36)).join(',');
-      window.location.href = `./result.html?m=${encoded}`;
+      location.href = './result.html?m=' + encodeURIComponent(encoded);
     });
 
     document.getElementById('btn-like').addEventListener('click', () => {
-      if (swiping) return;
-      const topCard = document.querySelector('.card.top');
-      if (topCard) swipeRight(topCard);
+      const top = document.querySelector('.card.top');
+      if (top) swipeOut(top, true);
     });
-
     document.getElementById('btn-nope').addEventListener('click', () => {
-      if (swiping) return;
-      const topCard = document.querySelector('.card.top');
-      if (topCard) swipeLeft(topCard);
+      const top = document.querySelector('.card.top');
+      if (top) swipeOut(top, false);
     });
 
     init();
