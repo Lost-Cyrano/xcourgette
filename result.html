@@ -2,49 +2,50 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>KissMatch - Vos Matchs 💞</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f0c29">
+  <title>xcourgette — Vos matchs 🥒</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="app" class="results-page">
     <header class="header">
-      <h1>💞 Vos Matchs</h1>
+      <h1>💞 Vos matchs</h1>
       <p class="subtitle" id="match-count"></p>
     </header>
 
-    <div id="result-content">
-      <div class="empty-state" id="no-match" style="display:none;">
+    <main id="result-content">
+      <section class="empty-state" id="no-match" hidden>
         <div class="empty-icon">😢</div>
         <h2>Aucun match</h2>
-        <p>Vous n'avez pas encore trouvé de point commun...</p>
-        <a href="index.html" class="btn-primary" style="display:inline-block;text-decoration:none;">Recommencer</a>
-      </div>
+        <p>Pas de point commun pour cette fois…</p>
+        <a href="index.html" class="btn-primary">Recommencer</a>
+      </section>
 
-      <div id="choice-screen" style="display:none;">
+      <section id="choice-screen" hidden>
         <div class="choice-buttons">
           <button id="random-btn" class="btn-primary big">
-            <span>🎲</span>
-            <span>Tirer au hasard</span>
+            <span>🎲</span><span>Tirer au hasard</span>
           </button>
           <button id="list-btn" class="btn-secondary big">
-            <span>📋</span>
-            <span>Voir tous les matchs</span>
+            <span>📋</span><span>Voir tous les matchs</span>
           </button>
         </div>
-      </div>
+      </section>
 
-      <div id="random-screen" style="display:none;">
+      <section id="random-screen" hidden>
         <div class="random-card" id="random-card"></div>
-        <button id="re-roll-btn" class="btn-primary">🔄 Retirer</button>
-        <button id="back-btn" class="btn-secondary">← Retour</button>
-      </div>
+        <div class="random-actions">
+          <button id="re-roll-btn" class="btn-primary">🎲 Retirer</button>
+          <button id="back-btn" class="btn-secondary">← Retour</button>
+        </div>
+      </section>
 
-      <div id="list-screen" style="display:none;">
+      <section id="list-screen" hidden>
         <div id="match-list"></div>
         <button id="back-btn2" class="btn-secondary">← Retour</button>
-      </div>
-    </div>
+      </section>
+    </main>
   </div>
 
   <script>
@@ -53,54 +54,61 @@
 
     async function init() {
       try {
-        const res = await fetch('situations.json');
+        const res = await fetch('situations.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         situations = await res.json();
       } catch (e) {
-        console.error('Erreur chargement JSON', e);
+        document.getElementById('no-match').hidden = false;
+        document.getElementById('no-match').innerHTML = `
+          <div class="empty-icon">⚠️</div>
+          <h2>Erreur</h2>
+          <p>Impossible de lire situations.json.</p>
+        `;
         return;
       }
 
-      const params = new URLSearchParams(window.location.search);
+      const params = new URLSearchParams(location.search);
       const encoded = params.get('m');
 
       if (!encoded) {
-        document.getElementById('no-match').style.display = 'block';
+        document.getElementById('no-match').hidden = false;
         return;
       }
 
-      matches = encoded.split(',').filter(s => s !== '').map(s => parseInt(s, 36));
+      matches = encoded.split(',').filter(Boolean).map(s => parseInt(s, 36))
+        .filter(i => !isNaN(i) && i >= 0 && i < situations.length);
 
       document.getElementById('match-count').textContent =
-        matches.length === 1 ? '1 point commun' : `${matches.length} points communs`;
+        matches.length <= 1 ? `${matches.length} point commun` : `${matches.length} points communs`;
 
       if (matches.length === 0) {
-        document.getElementById('no-match').style.display = 'block';
+        document.getElementById('no-match').hidden = false;
       } else {
-        document.getElementById('choice-screen').style.display = 'block';
+        document.getElementById('choice-screen').hidden = false;
       }
     }
 
     function showRandom() {
-      document.getElementById('choice-screen').style.display = 'none';
-      document.getElementById('random-screen').style.display = 'block';
+      document.getElementById('choice-screen').hidden = true;
+      document.getElementById('random-screen').hidden = false;
       rollRandom();
     }
 
     function rollRandom() {
-      const randomIdx = matches[Math.floor(Math.random() * matches.length)];
-      const s = situations[randomIdx];
+      const idx = matches[Math.floor(Math.random() * matches.length)];
+      const s = situations[idx];
       document.getElementById('random-card').innerHTML = `
         <div class="card-image">${s.svg}</div>
         <div class="card-body">
-          <h2>${s.titre}</h2>
-          <p>${s.description}</p>
+          <h2>${escapeHtml(s.titre)}</h2>
+          <p>${escapeHtml(s.description)}</p>
         </div>
       `;
     }
 
     function showList() {
-      document.getElementById('choice-screen').style.display = 'none';
-      document.getElementById('list-screen').style.display = 'block';
+      document.getElementById('choice-screen').hidden = true;
+      document.getElementById('list-screen').hidden = false;
       const list = document.getElementById('match-list');
       list.innerHTML = '';
       matches.forEach((idx, i) => {
@@ -111,18 +119,24 @@
           <div class="list-number">#${i + 1}</div>
           <div class="list-image">${s.svg}</div>
           <div class="list-body">
-            <h3>${s.titre}</h3>
-            <p>${s.description}</p>
+            <h3>${escapeHtml(s.titre)}</h3>
+            <p>${escapeHtml(s.description)}</p>
           </div>
         `;
         list.appendChild(div);
       });
     }
 
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[c]));
+    }
+
     function goBack() {
-      document.getElementById('random-screen').style.display = 'none';
-      document.getElementById('list-screen').style.display = 'none';
-      document.getElementById('choice-screen').style.display = 'block';
+      document.getElementById('random-screen').hidden = true;
+      document.getElementById('list-screen').hidden = true;
+      document.getElementById('choice-screen').hidden = false;
     }
 
     document.getElementById('random-btn').addEventListener('click', showRandom);
