@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>KissMatch 💘</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="header">
+      <h1>💘 KissMatch</h1>
+      <p class="subtitle">Glissez pour découvrir vos envies</p>
+    </header>
+
+    <div id="swipe-container">
+      <div id="card-stack"></div>
+      <div class="empty-state" id="empty-state" style="display:none;">
+        <div class="empty-icon">✨</div>
+        <h2>Terminé !</h2>
+        <p>Vous avez répondu à toutes les situations.</p>
+        <button id="send-btn" class="btn-primary">📤 Envoyer à mon/ma partenaire</button>
+        <button id="restart-btn" class="btn-secondary">🔄 Recommencer</button>
+      </div>
+    </div>
+
+    <div class="actions" id="actions">
+      <button class="action-btn nope" id="btn-nope" aria-label="Je n'aime pas">
+        <span>✕</span>
+      </button>
+      <button class="action-btn like" id="btn-like" aria-label="J'aime">
+        <span>❤</span>
+      </button>
+    </div>
+
+    <div class="progress-info" id="progress-info"></div>
+  </div>
+
+  <script>
+    // ===== CONFIG =====
+    const STORAGE_KEY = 'kissmatch_data';
+
+    // ===== STATE =====
+    let situations = [];
+    let currentIndex = 0;
+    let answers = [];
+    let swiping = false;
+
+    // ===== INIT =====
+    async function init() {
+      try {
+        const res = await fetch('situations.json');
+        situations = await res.json();
+      } catch (e) {
+        console.error('Erreur chargement JSON', e);
+        document.getElementById('empty-state').style.display = 'block';
+        return;
+      }
+
+      // Lire paramètre URL (réponses déjà données) : "0101..."
+      const params = new URLSearchParams(window.location.search);
+      const encoded = params.get('a');
+
+      if (encoded) {
+        // On reprend où on s'était arrêté
+        answers = encoded.split('').map(c => c === '1');
+        currentIndex = answers.length;
+      } else {
+        // Nouvelle session
+        answers = [];
+        currentIndex = 0;
+      }
+
+      if (currentIndex >= situations.length) {
+        showFinished();
+      } else {
+        renderCard();
+        renderProgress();
+      }
+    }
+
+    // ===== RENDER =====
+    function renderCard() {
+      const stack = document.getElementById('card-stack');
+      stack.innerHTML = '';
+
+      // On affiche seulement les 3 prochaines cartes pour la pile
+      for (let i = 2; i >= 0; i--) {
+        const idx = currentIndex + i;
+        if (idx >= situations.length) continue;
+        const card = createCard(situations[idx], idx === currentIndex);
+        if (idx !== currentIndex) {
+          card.style.transform = `scale(${1 - i * 0.04}) translateY(${i * 8}px)`;
+          card.style.zIndex = 100 - i;
+          card.classList.add('behind');
+        }
+        stack.appendChild(card);
+      }
+
+      document.getElementById('empty-state').style.display = 'none';
+      document.getElementById('actions').style.display = 'flex';
+    }
+
+    function createCard(situation, isTop) {
+      const card = document.createElement('div');
+      card.className = 'card' + (isTop ? ' top' : '');
+      card.innerHTML = `
+        <div class="card-image">${situation.svg}</div>
+        <div class="card-body">
+          <h2>${situation.titre}</h2>
+          <p>${situation.description}</p>
+        </div>
+        <div class="stamp stamp-like">❤ LIKE</div>
+        <div class="stamp stamp-nope">✕ NOPE</div>
+      `;
+
+      if (isTop) {
+        attachSwipe(card);
+      }
+      return card;
+    }
+
+    function renderProgress() {
+      document.getElementById('progress-info').textContent =
+        `${currentIndex + 1} / ${situations.length}`;
+    }
+
+    // ===== SWIPE =====
+    function attachSwipe(card) {
+      let startX = 0, startY = 0, currentX = 0, currentY = 0;
+      let dragging = false;
+
+      const onDown = (e) => {
+        if (swiping) return;
+        dragging = true;
+        startX = (e.touches ? e.touches[0].clientX : e.clientX);
+        startY = (e.touches ? e.touches[0].clientY : e.clientY);
+        card.style.transition = 'none';
+      };
+
+      const onMove = (e) => {
+        if (!dragging || swiping) return;
+        const x = (e.touches ? e.touches[0].clientX : e.clientX);
+        const y = (e.touches ? e.touches[0].clientY : e.clientY);
+        currentX = x - startX;
+        currentY = y - startY;
+        const rot = currentX / 20;
+        card.style.transform = `translate(${currentX}px, ${currentY}px) rotate(${rot}deg)`;
+
+        // Stamps
+        const likeStamp = card.querySelector('.stamp-like');
+        const nopeStamp = card.querySelector('.stamp-nope');
+        if (currentX > 20) {
+          likeStamp.style.opacity = Math.min(currentX / 100, 1);
+          nopeStamp.style.opacity = 0;
+        } else if (currentX < -20) {
+          nopeStamp.style.opacity = Math.min(-currentX / 100, 1);
+          likeStamp.style.opacity = 0;
+        } else {
+          likeStamp.style.opacity = 0;
+          nopeStamp.style.opacity = 0;
+        }
+      };
+
+      const onUp = () => {
+        if (!dragging || swiping) return;
+        dragging = false;
+        card.style.transition = 'transform 0.3s ease';
+
+        const threshold = 100;
+        if (currentX > threshold) {
+          swipeRight(card);
+        } else if (currentX < -threshold) {
+          swipeLeft(card);
+        } else {
+          card.style.transform = '';
+          card.querySelector('.stamp-like').style.opacity = 0;
+          card.querySelector('.stamp-nope').style.opacity = 0;
+        }
+      };
+
+      card.addEventListener('mousedown', onDown);
+      card.addEventListener('touchstart', onDown, {passive: true});
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('touchmove', onMove, {passive: true});
+      window.addEventListener('mouseup', onUp);
+      window.addEventListener('touchend', onUp);
+    }
+
+    function swipeRight(card) {
+      swiping = true;
+      card.style.transition = 'transform 0.4s ease, opacity 0.4s ease';
+      card.style.transform = 'translate(500px, 0) rotate(30deg)';
+      card.style.opacity = '0';
+      answer(true);
+    }
+
+    function swipeLeft(card) {
+      swiping = true;
+      card.style.transition = 'transform 0.4s ease, opacity 0.4s ease';
+      card.style.transform = 'translate(-500px, 0) rotate(-30deg)';
+      card.style.opacity = '0';
+      answer(false);
+    }
+
+    function answer(liked) {
+      setTimeout(() => {
+        answers.push(liked);
+        currentIndex++;
+        swiping = false;
+
+        if (currentIndex >= situations.length) {
+          showFinished();
+        } else {
+          renderCard();
+          renderProgress();
+        }
+      }, 350);
+    }
+
+    // ===== FINISHED =====
+    function showFinished() {
+      document.getElementById('card-stack').innerHTML = '';
+      document.getElementById('actions').style.display = 'none';
+      document.getElementById('empty-state').style.display = 'block';
+      document.getElementById('progress-info').textContent = '';
+    }
+
+    function encodeAnswers(arr) {
+      return arr.map(a => a ? '1' : '0').join('');
+    }
+
+    document.getElementById('send-btn').addEventListener('click', () => {
+      const encoded = encodeAnswers(answers);
+      // On stocke dans localStorage aussi pour partage local
+      const shareUrl = `./2.html?a=${encoded}`;
+
+      // Si on est en http(s) on peut utiliser le partage natif
+      if (navigator.share) {
+        navigator.share({
+          title: 'KissMatch - mes réponses',
+          text: 'Voici mes réponses à KissMatch, à toi de jouer !',
+          url: window.location.href.replace(/\/[^/]*$/, '') + '/2.html?a=' + encoded
+        }).catch(() => {});
+      }
+
+      // Afficher le lien
+      const linkBox = document.createElement('div');
+      linkBox.className = 'link-box';
+      linkBox.innerHTML = `
+        <p>📎 Copiez ce lien et envoyez-le à votre partenaire :</p>
+        <input type="text" readonly value="${shareUrl}" onclick="this.select()">
+        <p class="hint">Sur mobile, appuyez longuement pour copier.</p>
+      `;
+      document.getElementById('empty-state').appendChild(linkBox);
+    });
+
+    document.getElementById('restart-btn').addEventListener('click', () => {
+      window.location.href = window.location.pathname;
+    });
+
+    // ===== BUTTONS =====
+    document.getElementById('btn-like').addEventListener('click', () => {
+      if (swiping) return;
+      const topCard = document.querySelector('.card.top');
+      if (topCard) swipeRight(topCard);
+    });
+
+    document.getElementById('btn-nope').addEventListener('click', () => {
+      if (swiping) return;
+      const topCard = document.querySelector('.card.top');
+      if (topCard) swipeLeft(topCard);
+    });
+
+    init();
+  </script>
+</body>
+</html>
