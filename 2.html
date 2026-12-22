@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>KissMatch - 2/2 💘</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="header">
+      <h1>💘 KissMatch</h1>
+      <p class="subtitle">À toi de jouer !</p>
+    </header>
+
+    <div id="swipe-container">
+      <div id="card-stack"></div>
+      <div class="empty-state" id="empty-state" style="display:none;">
+        <div class="empty-icon">🎯</div>
+        <h2>Terminé !</h2>
+        <p>Voyons vos points communs...</p>
+        <button id="match-btn" class="btn-primary">💞 Voir les matchs</button>
+      </div>
+    </div>
+
+    <div class="actions" id="actions">
+      <button class="action-btn nope" id="btn-nope" aria-label="Je n'aime pas">
+        <span>✕</span>
+      </button>
+      <button class="action-btn like" id="btn-like" aria-label="J'aime">
+        <span>❤</span>
+      </button>
+    </div>
+
+    <div class="progress-info" id="progress-info"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'kissmatch_data';
+
+    let situations = [];
+    let currentIndex = 0;
+    let answers = [];
+    let partnerAnswers = [];
+    let swiping = false;
+
+    async function init() {
+      try {
+        const res = await fetch('situations.json');
+        situations = await res.json();
+      } catch (e) {
+        console.error('Erreur chargement JSON', e);
+        return;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const partnerEncoded = params.get('a');
+
+      if (!partnerEncoded) {
+        document.getElementById('empty-state').style.display = 'block';
+        document.getElementById('empty-state').innerHTML = `
+          <div class="empty-icon">⚠️</div>
+          <h2>Lien invalide</h2>
+          <p>Aucune réponse partenaire trouvée dans l'URL.</p>
+          <a href="index.html" class="btn-primary" style="display:inline-block;text-decoration:none;">Retour à l'accueil</a>
+        `;
+        return;
+      }
+
+      partnerAnswers = partnerEncoded.split('').map(c => c === '1');
+      answers = [];
+      currentIndex = 0;
+
+      renderCard();
+      renderProgress();
+    }
+
+    function renderCard() {
+      const stack = document.getElementById('card-stack');
+      stack.innerHTML = '';
+
+      for (let i = 2; i >= 0; i--) {
+        const idx = currentIndex + i;
+        if (idx >= situations.length) continue;
+        const card = createCard(situations[idx], idx === currentIndex);
+        if (idx !== currentIndex) {
+          card.style.transform = `scale(${1 - i * 0.04}) translateY(${i * 8}px)`;
+          card.style.zIndex = 100 - i;
+          card.classList.add('behind');
+        }
+        stack.appendChild(card);
+      }
+
+      document.getElementById('empty-state').style.display = 'none';
+      document.getElementById('actions').style.display = 'flex';
+    }
+
+    function createCard(situation, isTop) {
+      const card = document.createElement('div');
+      card.className = 'card' + (isTop ? ' top' : '');
+      card.innerHTML = `
+        <div class="card-image">${situation.svg}</div>
+        <div class="card-body">
+          <h2>${situation.titre}</h2>
+          <p>${situation.description}</p>
+        </div>
+        <div class="stamp stamp-like">❤ LIKE</div>
+        <div class="stamp stamp-nope">✕ NOPE</div>
+      `;
+
+      if (isTop) attachSwipe(card);
+      return card;
+    }
+
+    function renderProgress() {
+      document.getElementById('progress-info').textContent =
+        `${currentIndex + 1} / ${situations.length}`;
+    }
+
+    function attachSwipe(card) {
+      let startX = 0, startY = 0, currentX = 0, currentY = 0;
+      let dragging = false;
+
+      const onDown = (e) => {
+        if (swiping) return;
+        dragging = true;
+        startX = (e.touches ? e.touches[0].clientX : e.clientX);
+        startY = (e.touches ? e.touches[0].clientY : e.clientY);
+        card.style.transition = 'none';
+      };
+
+      const onMove = (e) => {
+        if (!dragging || swiping) return;
+        const x = (e.touches ? e.touches[0].clientX : e.clientX);
+        const y = (e.touches ? e.touches[0].clientY : e.clientY);
+        currentX = x - startX;
+        currentY = y - startY;
+        const rot = currentX / 20;
+        card.style.transform = `translate(${currentX}px, ${currentY}px) rotate(${rot}deg)`;
+
+        const likeStamp = card.querySelector('.stamp-like');
+        const nopeStamp = card.querySelector('.stamp-nope');
+        if (currentX > 20) {
+          likeStamp.style.opacity = Math.min(currentX / 100, 1);
+          nopeStamp.style.opacity = 0;
+        } else if (currentX < -20) {
+          nopeStamp.style.opacity = Math.min(-currentX / 100, 1);
+          likeStamp.style.opacity = 0;
+        } else {
+          likeStamp.style.opacity = 0;
+          nopeStamp.style.opacity = 0;
+        }
+      };
+
+      const onUp = () => {
+        if (!dragging || swiping) return;
+        dragging = false;
+        card.style.transition = 'transform 0.3s ease';
+
+        const threshold = 100;
+        if (currentX > threshold) swipeRight(card);
+        else if (currentX < -threshold) swipeLeft(card);
+        else {
+          card.style.transform = '';
+          card.querySelector('.stamp-like').style.opacity = 0;
+          card.querySelector('.stamp-nope').style.opacity = 0;
+        }
+      };
+
+      card.addEventListener('mousedown', onDown);
+      card.addEventListener('touchstart', onDown, {passive: true});
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('touchmove', onMove, {passive: true});
+      window.addEventListener('mouseup', onUp);
+      window.addEventListener('touchend', onUp);
+    }
+
+    function swipeRight(card) {
+      swiping = true;
+      card.style.transition = 'transform 0.4s ease, opacity 0.4s ease';
+      card.style.transform = 'translate(500px, 0) rotate(30deg)';
+      card.style.opacity = '0';
+      answer(true);
+    }
+
+    function swipeLeft(card) {
+      swiping = true;
+      card.style.transition = 'transform 0.4s ease, opacity 0.4s ease';
+      card.style.transform = 'translate(-500px, 0) rotate(-30deg)';
+      card.style.opacity = '0';
+      answer(false);
+    }
+
+    function answer(liked) {
+      setTimeout(() => {
+        answers.push(liked);
+        currentIndex++;
+        swiping = false;
+
+        if (currentIndex >= situations.length) {
+          showFinished();
+        } else {
+          renderCard();
+          renderProgress();
+        }
+      }, 350);
+    }
+
+    function showFinished() {
+      document.getElementById('card-stack').innerHTML = '';
+      document.getElementById('actions').style.display = 'none';
+      document.getElementById('empty-state').style.display = 'block';
+      document.getElementById('progress-info').textContent = '';
+    }
+
+    document.getElementById('match-btn').addEventListener('click', () => {
+      // Combiner : on garde seulement les positions où LES DEUX ont répondu 1
+      const matches = [];
+      for (let i = 0; i < situations.length; i++) {
+        if (answers[i] === true && partnerAnswers[i] === true) {
+          matches.push(i);
+        }
+      }
+
+      // Encoder : une liste d'index séparés par des virgules encodée en base36 compact
+      // Format : "i1,i2,i3" où chaque i est un index en base36
+      const encoded = matches.map(i => i.toString(36)).join(',');
+      window.location.href = `./result.html?m=${encoded}`;
+    });
+
+    document.getElementById('btn-like').addEventListener('click', () => {
+      if (swiping) return;
+      const topCard = document.querySelector('.card.top');
+      if (topCard) swipeRight(topCard);
+    });
+
+    document.getElementById('btn-nope').addEventListener('click', () => {
+      if (swiping) return;
+      const topCard = document.querySelector('.card.top');
+      if (topCard) swipeLeft(topCard);
+    });
+
+    init();
+  </script>
+</body>
+</html>
