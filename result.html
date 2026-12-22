@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>KissMatch - Vos Matchs 💞</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="results-page">
+    <header class="header">
+      <h1>💞 Vos Matchs</h1>
+      <p class="subtitle" id="match-count"></p>
+    </header>
+
+    <div id="result-content">
+      <div class="empty-state" id="no-match" style="display:none;">
+        <div class="empty-icon">😢</div>
+        <h2>Aucun match</h2>
+        <p>Vous n'avez pas encore trouvé de point commun...</p>
+        <a href="index.html" class="btn-primary" style="display:inline-block;text-decoration:none;">Recommencer</a>
+      </div>
+
+      <div id="choice-screen" style="display:none;">
+        <div class="choice-buttons">
+          <button id="random-btn" class="btn-primary big">
+            <span>🎲</span>
+            <span>Tirer au hasard</span>
+          </button>
+          <button id="list-btn" class="btn-secondary big">
+            <span>📋</span>
+            <span>Voir tous les matchs</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="random-screen" style="display:none;">
+        <div class="random-card" id="random-card"></div>
+        <button id="re-roll-btn" class="btn-primary">🔄 Retirer</button>
+        <button id="back-btn" class="btn-secondary">← Retour</button>
+      </div>
+
+      <div id="list-screen" style="display:none;">
+        <div id="match-list"></div>
+        <button id="back-btn2" class="btn-secondary">← Retour</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let situations = [];
+    let matches = [];
+
+    async function init() {
+      try {
+        const res = await fetch('situations.json');
+        situations = await res.json();
+      } catch (e) {
+        console.error('Erreur chargement JSON', e);
+        return;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const encoded = params.get('m');
+
+      if (!encoded) {
+        document.getElementById('no-match').style.display = 'block';
+        return;
+      }
+
+      matches = encoded.split(',').filter(s => s !== '').map(s => parseInt(s, 36));
+
+      document.getElementById('match-count').textContent =
+        matches.length === 1 ? '1 point commun' : `${matches.length} points communs`;
+
+      if (matches.length === 0) {
+        document.getElementById('no-match').style.display = 'block';
+      } else {
+        document.getElementById('choice-screen').style.display = 'block';
+      }
+    }
+
+    function showRandom() {
+      document.getElementById('choice-screen').style.display = 'none';
+      document.getElementById('random-screen').style.display = 'block';
+      rollRandom();
+    }
+
+    function rollRandom() {
+      const randomIdx = matches[Math.floor(Math.random() * matches.length)];
+      const s = situations[randomIdx];
+      document.getElementById('random-card').innerHTML = `
+        <div class="card-image">${s.svg}</div>
+        <div class="card-body">
+          <h2>${s.titre}</h2>
+          <p>${s.description}</p>
+        </div>
+      `;
+    }
+
+    function showList() {
+      document.getElementById('choice-screen').style.display = 'none';
+      document.getElementById('list-screen').style.display = 'block';
+      const list = document.getElementById('match-list');
+      list.innerHTML = '';
+      matches.forEach((idx, i) => {
+        const s = situations[idx];
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = `
+          <div class="list-number">#${i + 1}</div>
+          <div class="list-image">${s.svg}</div>
+          <div class="list-body">
+            <h3>${s.titre}</h3>
+            <p>${s.description}</p>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function goBack() {
+      document.getElementById('random-screen').style.display = 'none';
+      document.getElementById('list-screen').style.display = 'none';
+      document.getElementById('choice-screen').style.display = 'block';
+    }
+
+    document.getElementById('random-btn').addEventListener('click', showRandom);
+    document.getElementById('list-btn').addEventListener('click', showList);
+    document.getElementById('re-roll-btn').addEventListener('click', rollRandom);
+    document.getElementById('back-btn').addEventListener('click', goBack);
+    document.getElementById('back-btn2').addEventListener('click', goBack);
+
+    init();
+  </script>
+</body>
+</html>
