@@ -1,0 +1,77 @@
+[
+  {
+    "titre": "Massage sensuel",
+    "description": "Se faire un massage mutuel à l'huile, dans une ambiance tamisée, sans limite de temps.",
+    "svg": "<svg viewBox='0 0 400 300' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='g1' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#ff9a9e'/><stop offset='100%' stop-color='#fad0c4'/></linearGradient></defs><rect width='400' height='300' fill='url(#g1)'/><circle cx='200' cy='150' r='60' fill='#fff' opacity='0.3'/><path d='M140 150 Q200 100 260 150 Q200 200 140 150' fill='#fff' opacity='0.5'/></svg>"
+  },
+  {
+    "titre": "Nuit à l'hôtel",
+    "description": "Réserver une chambre d'hôtel pour une nuit, juste pour vous deux, et laisser libre cours à votre imagination.",
+    "svg": "<svg viewBox='0 0 400 300' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='g2' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#a18cd1'/><stop offset='100%' stop-color='#fbc2eb'/></linearGradient></defs><rect width='400' height='300' fill='url(#g2)'/><path d='M100 200 L300 200 L300 120 L100 120 Z' fill='#fff' opacity='0.4'/><circle cx='200' cy='90' r='15' fill='#fff' opacity='0.7'/></svg>"
+  },
+  {
+    "titre": "Jeu de rôle",
+    "description": "Se mettre dans la peau d'un personnage (infirmière, professeur, patron...) pour une soirée coquine.",
+    "svg": "<svg viewBox='0 0 400 300' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='g3' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#f093fb'/><stop offset='100%' stop-color='#f5576c'/></linearGradient></defs><rect width='400' height='300' fill='url(#g3)'/><path d='M150 100 L250 100 L250 220 L150 220 Z' fill='#fff' opacity='0.3'/><path d='M180 100 L180 70 L220 70 L220 100' fill='#fff' opacity='0.4'/></svg>"
+  },
+  {
+    "titre": "Sous la douche",
+    "description": "Prendre une douche ensemble, avec ou sans jeux d'eau.",
+    "svg": "<svg viewBox='0 0 400 300' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='g4' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#4facfe'/><stop offset='100%' stop-color='#00f2fe'/></linearGradient></defs><rect width='400' height='300' fill='url(#g4)'/><circle cx='200' cy='80' r='40' fill='#fff' opacity='0.4'/><path d='M150 120 L250 120 L250 250 L150 250 Z' fill='#fff' opacity='0.3'/></svg>"
+  },
+  {
+    "titre": "Lingerie",
+    "description": "Acheter et porter une tenue sexy pour surprendre votre partenaire.",
+    "svg": "<svg viewBox='0 0 400 300' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='g5' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#ff0844'/><stop offset='100%' stop-color='#ffb199'/></linearGradient></defs><rect width='400' height='300' fill='url(#g5)'/><path d='M160 100 Q200 140 240 100 L240 200 L160 200 Z' fill='#fff' opacity='0.5'/></svg>"
+  },
+  {
+    "titre": "Week-end improvisé",
+    "description": "Partir en week-end sans destination prévue, juste vous deux.",
+    "svg": "<svg viewBox='0 0 400 300' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='g6' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#43e97b'/><stop offset='100%' stop-color='#38f9d7'/></linearGradient></defs><rect width='400' height='300' fill='url(#g6)'/><path d='M120 200 L200 100 L280 200 Z' fill='#fff' opacity='0.4'/></svg>"
+  },
+  {
+    "titre": "Film érotique",
+    "description": "Regarder ensemble un film à caractère érotique pour se donner des idées.",
+    "svg": "<svg viewBox='0 0 400 300' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='g7' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#fa709a'/><stop offset='100%' stop-color='#fee140'/></linearGradient></defs><rect width='400' height='300' fill='url(#g7)'/><rect x='120' y='90' width='160' height='110' rx='8' fill='#fff' opacity='0.4'/><path d='M190 125 L190 175 L225 150 Z' fill='#fff' opacity='0.8'/></svg>"
+  },
+  {
+    "titre": "Sexe en public discret",
+    "description": "Se livrer à des caresses coquines dans un lieu public, sans se faire prendre.",
+    "svg": "<svg viewBox='0 0 400 300' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='g8' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#667eea'/><stop offset='100%' stop-color='#764ba2'/></linearGradient></defs><rect width='400' height='300' fill='url(#g8)'/><circle cx='200' cy='150' r='50' fill='#fff' opacity='0.25'/><circle cx='200' cy='150' r='25' fill='#fff' opacity='0.5'/></svg>"
+  },
+  {
+    "titre": "Jouets coquins",
+    "description": "Utiliser un jouet sexuel ensemble, pour explorer de nouvelles sensations.",
+    "svg": "<svg viewBox='0 0 400 300' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='g9' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#f857a6'/><stop offset='100%' stop-color='#ff5858'/></linearGradient></defs><rect width='400' height='300' fill='url(#g9)'/><path d='M180 80 Q220 80 220 120 L220 220 Q200 250 180 220 L180 120 Q160 120 160 100 Q160 80 180 80' fill='#fff' opacity='0.6'/></svg>"
+  },
+  {
+    "titre": "Mots doux",
+    "description": "Se chuchoter à l'oreille des mots coquins et des compliments pendant l'acte.",
+    "svg": "<svg viewBox='0 0 400 300' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='g10' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#ee9ca7'/><stop offset='100%' stop-color='#ffdde1'/></linearGradient></defs><rect width='400' height='300' fill='url(#g10)'/><path d='M120 150 Q200 80 280 150 Q200 220 120 150' fill='#fff' opacity='0.5'/></svg>"
+  },
+  {
+    "titre": "Danse sensuelle",
+    "description": "Se faire un strip-tease ou une danse sensuelle pour l'autre.",
+    "svg": "<svg viewBox='0 0 400 300' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='g11' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#c471f5'/><stop offset='100%' stop-color='#fa71cd'/></linearGradient></defs><rect width='400' height='300' fill='url(#g11)'/><path d='M200 80 Q180 140 200 200 Q220 140 200 80' fill='#fff' opacity='0.6'/><circle cx='200' cy='80' r='20' fill='#fff' opacity='0.7'/></svg>"
+  },
+  {
+    "titre": "Réveil coquin",
+    "description": "Se réveiller en surprenant l'autre avec des caresses avant même de sortir du lit.",
+    "svg": "<svg viewBox='0 0 400 300' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='g12' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#f6d365'/><stop offset='100%' stop-color='#fda085'/></linearGradient></defs><rect width='400' height='300' fill='url(#g12)'/><circle cx='200' cy='120' r='50' fill='#fff' opacity='0.6'/><path d='M100 220 L300 220 L300 180 L100 180 Z' fill='#fff' opacity='0.4'/></svg>"
+  },
+  {
+    "titre": "Lettre érotique",
+    "description": "S'écrire une lettre ou un message érotique détaillant ses fantasmes.",
+    "svg": "<svg viewBox='0 0 400 300' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='g13' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#89f7fe'/><stop offset='100%' stop-color='#66a6ff'/></linearGradient></defs><rect width='400' height='300' fill='url(#g13)'/><path d='M120 100 L280 100 L280 200 L120 200 Z' fill='#fff' opacity='0.5'/><path d='M120 100 L200 160 L280 100' fill='none' stroke='#fff' stroke-width='3' opacity='0.6'/></svg>"
+  },
+  {
+    "titre": "Menottes / accessoires",
+    "description": "Utiliser des menottes, foulards ou autre accessoire de domination douce.",
+    "svg": "<svg viewBox='0 0 400 300' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='g14' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#232526'/><stop offset='100%' stop-color='#414345'/></linearGradient></defs><rect width='400' height='300' fill='url(#g14)'/><circle cx='150' cy='150' r='35' fill='none' stroke='#fff' stroke-width='6' opacity='0.7'/><circle cx='250' cy='150' r='35' fill='none' stroke='#fff' stroke-width='6' opacity='0.7'/><path d='M185 150 L215 150' stroke='#fff' stroke-width='4' opacity='0.7'/></svg>"
+  },
+  {
+    "titre": "Bain mousse",
+    "description": "Prendre un bain chaud et mousseux ensemble, avec bougies et musique.",
+    "svg": "<svg viewBox='0 0 400 300' xmlns='http://www.w3.org/2000/svg'><defs><linearGradient id='g15' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#e0c3fc'/><stop offset='100%' stop-color='#8ec5fc'/></linearGradient></defs><rect width='400' height='300' fill='url(#g15)'/><path d='M100 200 Q100 150 150 150 L250 150 Q300 150 300 200 L300 230 L100 230 Z' fill='#fff' opacity='0.5'/><circle cx='150' cy='120' r='15' fill='#fff' opacity='0.6'/><circle cx='200' cy='100' r='20' fill='#fff' opacity='0.6'/><circle cx='250' cy='120' r='15' fill='#fff' opacity='0.6'/></svg>"
+  }
+]
